@@ -26,6 +26,19 @@ export default function Overview({
   const navigate = useNavigate();
   const tasks = userStats?.tasks || [];
 
+  // دالة استخراج وتنسيق الاسم من الإيميل ديناميكياً
+  const getUserNameFromEmail = (email) => {
+    if (!email) return 'User';
+    const namePart = email.split('@')[0]; 
+    return namePart
+      .replace(/[._-]/g, ' ')
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+  };
+
+  // الحصول على الإيميل من userStats أو من localStorage
+  const currentUserEmail = userStats?.email || localStorage.getItem('userEmail') || '';
+  const displayName = userStats?.name || getUserNameFromEmail(currentUserEmail);
+
   // حساب نسبة الإنجاز ديناميكياً بناءً على المهام المكتملة
   const completedTasksCount = tasks.filter(t => t.completed).length;
   const totalTasksCount = tasks.length;
@@ -172,7 +185,7 @@ export default function Overview({
   return (
     <div className="space-y-6 max-w-7xl mx-auto" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       
-      {/* 1. Student Welcome Banner (مُصغّر ومرتبط بالمهام) */}
+      {/* 1. Student Welcome Banner (ديناميكي بحسب المستخدم) */}
       {role === 'student' && (
         <div className="p-5 md:p-6 bg-[#04332d] text-white rounded-2xl shadow-xs border border-emerald-900/60 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -183,7 +196,7 @@ export default function Overview({
             </div>
 
             <h1 className="text-xl md:text-2xl font-black text-white tracking-tight">
-              {lang === 'en' ? `Welcome back, ${userStats?.name || ''}!` : `أهلاً بك مجدداً، ${userStats?.name || ''}!`}
+              {lang === 'en' ? `Welcome back, ${displayName}!` : `أهلاً بك مجدداً، ${displayName}!`}
             </h1>
 
             <p className="text-xs text-emerald-100/80 leading-relaxed">

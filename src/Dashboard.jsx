@@ -9,21 +9,27 @@ import Qbank from "./pages/Qbank";
 import Performance from "./pages/Performance";
 import Leaderboard from "./pages/Leaderboard";
 
-export default function Dashboard({ email = "somianassef8@gmail.com", role = "admin", onLogout }) {
+export default function Dashboard({ email = "user@example.com", role = "student", onLogout }) {
   const [lang, setLang] = useState("en");
 
   const toggleLanguage = () => {
     setLang((prev) => (prev === "en" ? "ar" : "en"));
   };
 
-  // 1. مصفوفة السجلات فارغة تماماً عند التشغيل
-  const [adminLogs, setAdminLogs] = useState([]);
+  // دالة تحويل الإيميل لاسم منسق تلقائياً
+  const getUserNameFromEmail = (userEmail) => {
+    if (!userEmail) return "User";
+    const namePart = userEmail.split("@")[0];
+    return namePart
+      .replace(/[._-]/g, " ")
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+  };
 
-  // 2. قائمة الكورسات الافتراضية
-  const [coursesList, setCoursesList] = useState([
-    { id: 'cardiology', title: 'Cardiology Essentials', instructor: 'Dr. Sarah Ahmed', category: 'Medicine', materials: [] },
-    { id: 'neurology', title: 'Clinical Neurology', instructor: 'Dr. Mohamed Omar', category: 'Medicine', materials: [] }
-  ]);
+  // 1. مصفوفة الكورسات الإفتراضية
+  const [coursesList, setCoursesList] = useState([]);
+
+  // 2. مصفوفة السجلات فارغة تماماً عند التشغيل
+  const [adminLogs, setAdminLogs] = useState([]);
 
   // 3. دالة إضافة سجل جديد للـ Admin Logs
   const handleAddLog = (newLog) => {
@@ -74,11 +80,13 @@ export default function Dashboard({ email = "somianassef8@gmail.com", role = "ad
     });
   };
 
-  // بيانات المستخدم والمهام
+  // قاعدة بيانات بأسماء خاصة (اختيارية)
   const usersDatabase = {
     "admin@sentivra.com": { name: "System Administrator" },
-    "somianassef8@gmail.com": { name: "Somia Nassef" }
   };
+
+  // تحديد الاسم ديناميكياً: من القاعدة أو مستخرج من الإيميل مباشرة
+  const dynamicName = usersDatabase[email]?.name || getUserNameFromEmail(email);
 
   const [userTasks, setUserTasks] = useState([]);
   const [newTaskText, setNewTaskText] = useState("");
@@ -99,7 +107,8 @@ export default function Dashboard({ email = "somianassef8@gmail.com", role = "ad
   };
 
   const currentUserStats = {
-    name: usersDatabase[email]?.name || "Somia Nassef",
+    name: dynamicName,
+    email: email,
     tasks: userTasks,
     handleAddTask,
     toggleTask,
@@ -117,6 +126,7 @@ export default function Dashboard({ email = "somianassef8@gmail.com", role = "ad
         <Sidebar lang={lang} />
 
         <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#f8fafc]">
+          {/* Header العلوي يظهر فيه الاسم الديناميكي بناءً على الإيميل */}
           <header className="bg-white border-b border-slate-200/80 px-10 py-5 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
               <span className="text-slate-400">{lang === "en" ? "Welcome back," : "أهلاً بك،"}</span>
